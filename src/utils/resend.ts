@@ -266,11 +266,27 @@ export function syncNewsletterOptOuts(strapi: Core.Strapi): void {
     }
 
     if (context.action === 'update') {
+      const documentId =
+        'documentId' in context.params ? context.params.documentId : undefined;
+      const previous = documentId
+        ? await strapi.documents(NEWSLETTER_UID).findOne({
+            documentId,
+            fields: ['email'],
+          })
+        : null;
+
       const result = await next();
       const updated = result as { active?: boolean; email?: string } | null;
 
-      if (updated?.active === false && updated.email) {
-        await unsubscribeResendContact(strapi, updated.email);
+      if (updated?.active === false) {
+        const emails = new Set(
+          [previous?.email, updated.email].filter(
+            (value): value is string => Boolean(value)
+          )
+        );
+        await Promise.all(
+          Array.from(emails, (email) => unsubscribeResendContact(strapi, email))
+        );
       }
 
       return result;
