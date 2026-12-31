@@ -48,18 +48,16 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       .documents(UID)
       .findFirst({ filters: { email: subscriber.email } });
 
-    const alreadyConfirmed =
-      existing?.confirmed === true ||
-      (existing?.confirmed == null && existing?.active === true);
+    const alreadyActiveAndConfirmed =
+      existing?.active === true &&
+      (existing?.confirmed === true || existing?.confirmed == null);
 
-    if (existing && alreadyConfirmed) {
+    if (existing && alreadyActiveAndConfirmed) {
       await strapi
         .documents(UID)
         .update({ documentId: existing.documentId, data: subscriber });
 
-      if (existing.active !== false) {
-        await strapi.service(UID).syncContact(subscriber, true);
-      }
+      await strapi.service(UID).syncContact(subscriber, true);
     } else if (existing) {
       await strapi.documents(UID).update({
         documentId: existing.documentId,
@@ -112,14 +110,14 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       return ctx.badRequest('This confirmation link is invalid or has expired.');
     }
 
-    if (existing.confirmed) {
+    if (existing.confirmed && existing.active) {
       ctx.body = { data: { confirmed: true, alreadyConfirmed: true } };
       return;
     }
 
     await strapi.documents(UID).update({
       documentId: existing.documentId,
-      data: { confirmed: true, active: true },
+      data: { email: verified.email, confirmed: true, active: true },
     });
 
     await Promise.all([
