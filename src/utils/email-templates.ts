@@ -137,6 +137,7 @@ export function prayerRequestAcknowledgement(
     subject: 'Your prayer intention has been received',
     text,
     html,
+    replyTo: context.notificationEmail,
   };
 }
 
@@ -193,5 +194,6 @@ export function newsletterWelcome(
     subject: `Welcome to ${context.siteName}`,
     text,
     html,
+    replyTo: context.notificationEmail,
   };
 }
