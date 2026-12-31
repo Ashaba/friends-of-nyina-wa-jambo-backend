@@ -31,7 +31,11 @@
     },
     "active": {
       "type": "boolean",
-      "default": true
+      "default": false
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": false
     }
   }
 }
