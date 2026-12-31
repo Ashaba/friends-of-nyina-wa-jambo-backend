@@ -5,6 +5,7 @@ import {
   enforceImageSlots,
   measureImagesAsDisplayed,
 } from './utils/image-slots';
+import { syncNewsletterOptOuts } from './utils/resend';
 
 /**
  * API actions the website needs available to unauthenticated visitors.
@@ -69,6 +70,7 @@ export default {
   register({ strapi }: { strapi: Core.Strapi }) {
     enforceImageSlots(strapi);
     enforceEventDateOrder(strapi);
+    syncNewsletterOptOuts(strapi);
   },
 
   /**

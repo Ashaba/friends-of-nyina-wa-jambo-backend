@@ -205,6 +205,81 @@ async function updateExistingContact(
   return true;
 }
 
+const NEWSLETTER_UID = 'api::newsletter-subscriber.newsletter-subscriber';
+
+/** Marks a contact unsubscribed in Resend when staff deactivate or delete them. */
+export async function unsubscribeResendContact(
+  strapi: Core.Strapi,
+  email: string
+): Promise<boolean> {
+  const client = getResendClient();
+  if (!client) return false;
+
+  try {
+    const { error } = await client.contacts.update({
+      email,
+      unsubscribed: true,
+    });
+
+    if (error) {
+      strapi.log.warn(
+        `[resend] failed to unsubscribe newsletter contact: ${error.message}`
+      );
+      return false;
+    }
+
+    strapi.log.info('[resend] unsubscribed newsletter contact');
+    return true;
+  } catch (error) {
+    strapi.log.warn(
+      `[resend] failed to unsubscribe newsletter contact: ${describeError(error)}`
+    );
+    return false;
+  }
+}
+
+/**
+ * Propagates Strapi admin opt-outs (deactivating or deleting a subscriber) to
+ * Resend so removed subscribers stop receiving broadcasts.
+ */
+export function syncNewsletterOptOuts(strapi: Core.Strapi): void {
+  strapi.documents.use(async (context, next) => {
+    if (context.uid !== NEWSLETTER_UID) return next();
+
+    if (context.action === 'delete') {
+      const documentId =
+        'documentId' in context.params ? context.params.documentId : undefined;
+      const existing = documentId
+        ? await strapi.documents(NEWSLETTER_UID).findOne({
+            documentId,
+            fields: ['email'],
+          })
+        : null;
+
+      const result = await next();
+
+      if (existing?.email) {
+        await unsubscribeResendContact(strapi, existing.email);
+      }
+
+      return result;
+    }
+
+    if (context.action === 'update') {
+      const result = await next();
+      const updated = result as { active?: boolean; email?: string } | null;
+
+      if (updated?.active === false && updated.email) {
+        await unsubscribeResendContact(strapi, updated.email);
+      }
+
+      return result;
+    }
+
+    return next();
+  });
+}
+
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
