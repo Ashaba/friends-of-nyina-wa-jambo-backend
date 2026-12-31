@@ -271,14 +271,14 @@ export function syncNewsletterOptOuts(strapi: Core.Strapi): void {
       const previous = documentId
         ? await strapi.documents(NEWSLETTER_UID).findOne({
             documentId,
-            fields: ['email'],
+            fields: ['email', 'active'],
           })
         : null;
 
       const result = await next();
       const updated = result as { active?: boolean; email?: string } | null;
 
-      if (updated?.active === false) {
+      if (previous?.active !== false && updated?.active === false) {
         const emails = new Set(
           [previous?.email, updated.email].filter(
             (value): value is string => Boolean(value)

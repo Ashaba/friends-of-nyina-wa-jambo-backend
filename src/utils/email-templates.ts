@@ -142,6 +142,50 @@ export function prayerRequestAcknowledgement(
 }
 
 /**
+ * Asks a new subscriber to confirm their email address before they are added
+ * to the active broadcast list (double opt-in).
+ */
+export function newsletterConfirmation(
+  context: EmailContext,
+  firstName: string,
+  to: string,
+  token: string
+): OutgoingEmail {
+  const baseUrl = FRONTEND_URL.replace(/\/+$/, '');
+  const confirmUrl = `${baseUrl}/newsletter/confirm?token=${encodeURIComponent(token)}`;
+
+  const text = [
+    `Dear ${firstName},`,
+    '',
+    `Please confirm your email address to join the ${context.siteName} newsletter:`,
+    '',
+    confirmUrl,
+    '',
+    'This link expires in 48 hours. If you did not request this, you can safely ignore this email and you will not be subscribed.',
+  ].join('\n');
+
+  const html = layout(
+    context.siteName,
+    `Confirm your subscription to ${context.siteName}`,
+    [
+      `<p style="margin:0 0 16px;">Dear ${escapeHtml(firstName)},</p>`,
+      `<p style="margin:0 0 20px;">Please confirm your email address to finish joining the ${escapeHtml(context.siteName)} newsletter.</p>`,
+      `<p style="margin:0 0 24px;"><a href="${escapeHtml(confirmUrl)}" style="display:inline-block;padding:12px 24px;background:#4A90E2;color:#FFFFFF;text-decoration:none;border-radius:6px;font-weight:600;">Confirm Subscription</a></p>`,
+      `<p style="margin:0 0 12px;font-size:14px;color:#6B7280;">Or paste this link into your browser:<br /><a href="${escapeHtml(confirmUrl)}" style="color:#4A90E2;word-break:break-all;">${escapeHtml(confirmUrl)}</a></p>`,
+      '<p style="margin:0;font-size:14px;color:#6B7280;">This link expires in 48 hours. If you did not sign up, you can safely ignore this email and you will not be subscribed.</p>',
+    ].join('\n')
+  );
+
+  return {
+    to,
+    subject: `Confirm your subscription to ${context.siteName}`,
+    text,
+    html,
+    replyTo: context.notificationEmail,
+  };
+}
+
+/**
  * Welcomes a new subscriber.
  *
  * The list of what they will receive mirrors what the newsletter page promised
