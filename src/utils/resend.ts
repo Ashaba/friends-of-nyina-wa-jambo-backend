@@ -180,11 +180,12 @@ async function updateExistingContact(
   contact: NewsletterContact,
   segmentId: string | undefined
 ): Promise<boolean> {
+  // Deliberately omit `unsubscribed` so an unverified public form submission
+  // cannot reverse a recipient's existing opt-out in Resend.
   const { error: updateError } = await client.contacts.update({
     email: contact.email,
     firstName: contact.firstName,
     ...(contact.lastName !== undefined ? { lastName: contact.lastName } : {}),
-    unsubscribed: false,
   });
 
   if (updateError) return false;
