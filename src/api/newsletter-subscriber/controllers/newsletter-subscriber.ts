@@ -54,12 +54,15 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       await strapi
         .documents(UID)
         .update({ documentId: existing.documentId, data: subscriber });
+
+      await strapi.service(UID).syncContact(subscriber, true);
     } else {
       await strapi.documents(UID).create({ data: subscriber });
 
-      await strapi
-        .service(UID)
-        .welcome(subscriber.firstName, subscriber.email);
+      await Promise.all([
+        strapi.service(UID).welcome(subscriber.firstName, subscriber.email),
+        strapi.service(UID).syncContact(subscriber, false),
+      ]);
     }
 
     ctx.body = { data: { subscribed: true } };

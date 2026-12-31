@@ -19,6 +19,7 @@
  */
 
 import type { Core } from '@strapi/strapi';
+import { isResendEmailConfigured, sendViaResend } from './resend';
 
 /** A message ready to hand to the provider. */
 export interface OutgoingEmail {
@@ -103,6 +104,10 @@ export async function sendEmail(
   strapi: Core.Strapi,
   email: OutgoingEmail
 ): Promise<boolean> {
+  if (isResendEmailConfigured(strapi)) {
+    return sendViaResend(strapi, email);
+  }
+
   try {
     await strapi.plugin('email').service('email').send(email);
     strapi.log.info(`[email] sent "${email.subject}"`);
