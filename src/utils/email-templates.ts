@@ -199,7 +199,7 @@ export function newsletterWelcome(
   to: string
 ): OutgoingEmail {
   const items = [
-    'A daily message from Our Lady of Kibeho, with a guided reflection',
+    'Messages from Our Lady of Kibeho, with guided reflections',
     'Prayer intentions from the community',
     'Announcements of pilgrimages, retreats, and feast day celebrations',
     'Reminders when communal novenas begin',
@@ -213,7 +213,7 @@ export function newsletterWelcome(
     'You can expect:',
     ...items.map((item) => `  - ${item}`),
     '',
-    `Visit us any time at ${FRONTEND_URL}`,
+    `For today's daily reflection, visit us any time at ${FRONTEND_URL}`,
     '',
     'If you would rather not receive these, simply reply to this message and',
     'we will remove you from the list.',
@@ -229,6 +229,7 @@ export function newsletterWelcome(
       `<ul style="margin:0 0 16px;padding-left:20px;">${items
         .map((item) => `<li style="margin-bottom:6px;">${escapeHtml(item)}</li>`)
         .join('')}</ul>`,
+      `<p style="margin:0 0 16px;">For today&apos;s daily reflection, visit us any time at <a href="${escapeHtml(FRONTEND_URL)}" style="color:#4A90E2;">${escapeHtml(FRONTEND_URL)}</a>.</p>`,
       '<p style="margin:0;font-size:14px;color:#6B7280;">If you would rather not receive these, simply reply to this message and we will remove you from the list.</p>',
     ].join('\n')
   );
